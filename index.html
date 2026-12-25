@@ -396,7 +396,7 @@ document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{gmode=b.dataset
 function draw(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($('#'+id),cfg)}
 async function renderGraph(){
   const all=[...E.values()];
-  const TH=S.theme,ink=getComputedStyle(document.body).color,line=getComputedStyle(document.documentElement).getPropertyValue('--line').trim()||'#ddd';
+  const TH=S.theme,ink=getComputedStyle(document.body).color,line=(()=>{const t=document.createElement('i');t.style.color='var(--line)';document.body.appendChild(t);const c=getComputedStyle(t).color;t.remove();return c||'#ddd'})();
   let st,ys;
   if(gmode==='m'){st=REPORT.monthStats(all,cur,S.start);
     const b=+S.budget||0;
@@ -411,23 +411,23 @@ async function renderGraph(){
   let C;try{$('#gload').textContent=window.Chart?'':'グラフの部品を読み込んでいます…';C=await getChart();$('#gload').textContent=''}catch(e){$('#gload').textContent='グラフの部品を読み込めませんでした。インターネットにつながっている時に開いてください（一度読み込めば次からはオフラインでも表示できます）。';return}
   if(view!=='graph')return;
   C.defaults.color=ink;C.defaults.borderColor=line;C.defaults.font.family='"Noto Sans JP",system-ui,sans-serif';
-  const money={callback:v=>'¥'+Number(v).toLocaleString('ja-JP')};
+  const money={precision:0,callback:v=>'¥'+Number(v).toLocaleString('ja-JP')};
   const tip={callbacks:{label:c=>(c.dataset.label?c.dataset.label+'：':'')+yen(c.parsed.y??c.parsed)}};
   const cats=gmode==='m'?st.cats:ys.cats;
   const pieData=cats.length?{labels:cats.map(c=>c[0]),datasets:[{data:cats.map(c=>c[1]),backgroundColor:cats.map(c=>catColor(c[0])),borderColor:getComputedStyle(document.body).backgroundColor,borderWidth:2}]}:{labels:['記録なし'],datasets:[{data:[1],backgroundColor:[line]}]};
   draw('c1',{type:'doughnut',data:pieData,options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right'},tooltip:cats.length?{callbacks:{label:c=>c.label+'：'+yen(c.parsed)}}:{enabled:false}}}});
   if(gmode==='m'){
-    draw('c2',{type:'bar',data:{labels:st.days.map(d=>+d.slice(8)),datasets:[{label:'支出',data:st.daily,backgroundColor:TH,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{y:{beginAtZero:true,ticks:money},x:{grid:{display:false}}}}});
+    draw('c2',{type:'bar',data:{labels:st.days.map(d=>+d.slice(8)),datasets:[{label:'支出',data:st.daily,backgroundColor:TH,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{y:{beginAtZero:true,suggestedMax:1000,ticks:money},x:{grid:{display:false}}}}});
     const t=today(),upto=st.days.findIndex(d=>d>t);const cum=st.cum.map((v,i)=>upto>=0&&i>=upto?null:v);
     const ds=[{label:'使った額',data:cum,borderColor:TH,backgroundColor:TH+'22',fill:true,tension:.25,pointRadius:0}];
     if(+S.budget)ds.push({label:'予算',data:st.days.map(()=>+S.budget),borderColor:'#990f3d',borderDash:[6,4],pointRadius:0});
-    draw('c3',{type:'line',data:{labels:st.days.map(d=>+d.slice(8)),datasets:ds},options:{maintainAspectRatio:false,plugins:{tooltip:{...tip,mode:'index',intersect:false}},scales:{y:{beginAtZero:true,ticks:money}}}});
+    draw('c3',{type:'line',data:{labels:st.days.map(d=>+d.slice(8)),datasets:ds},options:{maintainAspectRatio:false,plugins:{tooltip:{...tip,mode:'index',intersect:false}},scales:{y:{beginAtZero:true,suggestedMax:1000,ticks:money}}}});
   }else{
     const labels=ys.months.map(m=>+m.slice(5)+'月');
     const ds=[{label:'支出',data:ys.spent,backgroundColor:TH,borderRadius:4},{label:'収入',data:ys.income,backgroundColor:TH+'66',borderRadius:4}];
-    draw('c2',{type:'bar',data:{labels,datasets:ds},options:{maintainAspectRatio:false,plugins:{tooltip:tip},scales:{y:{beginAtZero:true,ticks:money},x:{grid:{display:false}}}}});
+    draw('c2',{type:'bar',data:{labels,datasets:ds},options:{maintainAspectRatio:false,plugins:{tooltip:tip},scales:{y:{beginAtZero:true,suggestedMax:1000,ticks:money},x:{grid:{display:false}}}}});
     const top=ys.cats.slice(0,6).map(c=>c[0]);
-    draw('c3',{type:'line',data:{labels,datasets:top.map(c=>({label:c,data:ys.monthCats.map(m=>m.get(c)||0),borderColor:catColor(c),backgroundColor:catColor(c),tension:.25,pointRadius:3}))},options:{maintainAspectRatio:false,plugins:{tooltip:{...tip,mode:'index',intersect:false}},scales:{y:{beginAtZero:true,ticks:money}}}});
+    draw('c3',{type:'line',data:{labels,datasets:top.map(c=>({label:c,data:ys.monthCats.map(m=>m.get(c)||0),borderColor:catColor(c),backgroundColor:catColor(c),tension:.25,pointRadius:3}))},options:{maintainAspectRatio:false,plugins:{tooltip:{...tip,mode:'index',intersect:false}},scales:{y:{beginAtZero:true,suggestedMax:1000,ticks:money}}}});
   }
 }
 function tableCats(cats,tot){$('#ctab').innerHTML=cats.length?cats.map(([c,v])=>'<tr><td><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:6px;background:'+esc(catColor(c))+'"></span>'+esc(c)+'</td><td class="r num">'+yen(v)+'</td><td class="r num">'+(tot?Math.round(v/tot*100):0)+'%</td></tr>').join(''):'<tr><td class="note">この期間の支出はまだありません。</td></tr>'}

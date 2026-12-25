@@ -1,5 +1,5 @@
 // おこづかい帳：オフラインでも開けるようにする
-const SHELL='okozukai-shell-v2';
+const SHELL='okozukai-shell-v3';
 const FILES=['./','./index.html','./lines.js','./receipt.js','./report.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const CDN=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
