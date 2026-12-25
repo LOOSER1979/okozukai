@@ -1,7 +1,7 @@
 // おこづかい帳：オフラインでも開けるようにする
-const SHELL='okozukai-shell-v3';
-const FILES=['./','./index.html','./lines.js','./receipt.js','./report.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
-const CDN=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
+const SHELL='okozukai-shell-v4';
+const FILES=['./','./index.html','./lines.js','./receipt.js','./report.js','./sync.js','./firebase-config.js','./fb-backend.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CDN=['www.gstatic.com','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('okozukai-shell-')&&k!==SHELL).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
