@@ -116,6 +116,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .rimg{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:var(--panel);display:block}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1 1 130px}
+.acts.stick{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:2;background:var(--bg);margin:16px -16px calc(-24px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:nowrap}
 .raw{margin-top:10px;font-size:14px}.raw summary{cursor:pointer;color:var(--sub);min-height:36px}
 .rl{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}.rl span{flex:1;word-break:break-all}
 .set .card p{margin:0 0 10px;color:var(--sub);font-size:14px}
@@ -132,6 +133,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 .acc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:none;text-align:left;display:block;width:100%}
 .acc span{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}.acc b{display:block;font:800 20px "Libre Franklin",sans-serif;margin-top:2px}
 .acc b.neg{color:var(--clar)}
+.lnk{border:0;background:none;padding:0;color:var(--teal);text-decoration:underline;font:inherit;cursor:pointer}
 .fxl{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 2px;font-size:14px}
 .fxl .t{flex:1}.fxl .t span{display:block;font-size:12px;color:var(--sub)}
 .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -161,7 +163,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
     <div class="bar"><i id="hbar" style="width:0"></i></div>
     <div class="row3"><div>使った<b class="num" id="hspent">¥0</b></div><div>入った<b class="num" id="hin">¥0</b></div><div>1日あたり使える<b class="num" id="hday">¥0</b></div></div>
   </div>
-  <div class="sec"><h2>口座・財布の残高 <small>押すとその口座の記録</small></h2><div class="accts" id="accts"></div></div>
+  <div class="sec"><h2>口座・財布の残高 <small>押すとその口座の記録</small></h2><div class="accts" id="accts"></div><p class="note" id="acchint" hidden></p></div>
   <div class="sec" id="fxsec"><h2>今月の固定費・固定収入 <small id="fxsum"></small></h2><div id="fxlist"></div></div>
   <div class="sec" id="qsec"><h2>よく使う記録 <small>押すとすぐ入力</small></h2><div class="quick" id="quick"></div></div>
   <div class="sec"><h2>最近の記録 <small id="hcount"></small></h2><div class="list" id="recent"></div></div>
@@ -204,7 +206,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
   <div class="card"><h3>テーマの色</h3><p>アプリの色を好きな色に変えられます。明るい色を選ぶと文字は黒になります。</p>
     <div class="sw" id="sw"></div>
     <label class="chk"><span>好きな色を選ぶ</span><input type="color" id="themec" style="width:52px;height:40px;border:0;background:none;padding:0"></label></div>
-  <div class="card"><h3>口座・財布</h3><p>銀行口座・財布・電子マネーなどに分けて記録できます。いまの残高を「はじめの残高」に入れると、そこから増減を計算します。ATMで下ろした時などは、記録の「振替」で口座から財布へ移します。</p>
+  <div class="card" id="acccard"><h3>口座・財布</h3><p>銀行口座・財布・電子マネーなどに分けて記録できます。いまの残高を「はじめの残高」に入れると、そこから増減を計算します。ATMで下ろした時などは、記録の「振替」で口座から財布へ移します。</p>
     <div class="catman" id="acctman"></div>
     <div class="acts"><button class="btn gho" id="acctadd">口座・財布を追加</button></div></div>
   <div class="card"><h3>固定出費・固定収入</h3><p>家賃・携帯代・保険・給料など、毎月決まった日に決まった額が動く物を登録すると、その日になったら自動で記録します（アプリを開いた時に足します）。自動で入った記録を消すと、その月だけ入らなくなります。</p>
@@ -222,7 +224,7 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
   <div class="card"><h3>バックアップ・別の端末へ移す</h3><p>写真も含めた全部の記録を1つのファイルに保存します。別の端末で読み込むと、同じ記録が足されます（同じ記録は新しい方で上書き）。</p>
     <div class="acts"><button class="btn gho" id="bk">バックアップを保存</button><button class="btn gho" id="rs">バックアップを読み込む</button></div>
     <input id="rsfile" type="file" accept=".json,application/json" hidden></div>
-  <div class="card"><h3>データの保存場所</h3><p>記録はこの端末のこのブラウザの中だけに保存しています。インターネット上には送りません。レシートの文字の読み取りも端末の中で行います（最初の1回だけ、読み取りの部品 約30MBをダウンロードして保存します）。ブラウザの履歴やサイトデータを消すと記録も消えるので、ときどきバックアップを保存してください。</p>
+  <div class="card"><h3>データの保存場所</h3><p><span id="wheretxt">記録はこの端末のこのブラウザの中だけに保存しています。インターネット上には送りません。</span>レシートの文字の読み取りも端末の中で行います（最初の1回だけ、読み取りの部品 約30MBをダウンロードして保存します）。ブラウザの履歴やサイトデータを消すと記録も消えるので、ときどきバックアップを保存してください。</p>
     <p class="note" id="sinfo"></p></div>
 </section>
 </main>
@@ -332,7 +334,7 @@ $('#nextm').onclick=()=>{cur=shiftM(cur,gmode==='y'&&view==='graph'?12:1);render
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;
   document.querySelectorAll('.tabs button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
   for(const v of ['home','list','graph','set'])$('#v-'+v).hidden=v!==view;
-  $('#fab').hidden=view==='set';scrollTo(0,0);render()});
+  $('#fab').hidden=view==='set'||view==='graph';scrollTo(0,0);render()});
 function entRow(e,showDate){
   if(e.kind==='move')return '<button class="ent" data-id="'+esc(e.id)+'"><span class="dot" style="background:var(--sub)"></span><span class="t"><b>振替：'+esc(e.acct)+' → '+esc(e.acctTo)+'</b><span>'+esc([showDate?e.date.slice(5).replace('-','/'):'',e.memo].filter(Boolean).join(' ・ '))+'</span></span><span class="a mv">'+yen(e.amount)+'</span></button>';
   const name=e.store||e.memo||e.cat||'（内容なし）';
@@ -357,6 +359,9 @@ function renderHome(){
   $('#hday').textContent=budget&&daysLeft?yen(Math.max(0,left)/daysLeft):'—';
   // 口座・財布の残高（全期間）
   $('#accts').innerHTML=S.accts.map(a=>{const b=REPORT.balanceOf(all,a);return '<button class="acc" data-acct="'+esc(a.name)+'"><span><span class="dot" style="background:'+esc(a.color)+'"></span>'+esc(a.name)+'</span><b class="num'+(b.bal<0?' neg':'')+'">'+(b.bal<0?'−'+yen(-b.bal):yen(b.bal))+'</b></button>'}).join('');
+  {const neg=S.accts.filter(a=>REPORT.balanceOf(all,a).bal<0&&!(+a.init));const h=$('#acchint');h.hidden=!neg.length;
+    if(neg.length)h.innerHTML=esc(neg.map(a=>a.name).join('・'))+'がマイナスになっています。今いくら入っているかを、<button class="lnk" id="gosetacc">設定の「口座・財布」</button>の「はじめの残高」に入れると正しい残高になります。';
+    const g=$('#gosetacc');if(g)g.onclick=()=>{document.querySelector('.tabs [data-v=set]').click();setTimeout(()=>{const c=$('#acccard');if(c)c.scrollIntoView({block:'start'})},50)}}
   // 今月の固定費
   const fx=S.fixed.filter(f=>f.on!==false);$('#fxsec').hidden=!fx.length;
   if(fx.length){const [cy,cm]=cur.split('-').map(Number);let outS=0,inS=0;
@@ -428,7 +433,7 @@ async function renderGraph(){
   const tip={callbacks:{label:c=>(c.dataset.label?c.dataset.label+'：':'')+yen(c.parsed.y??c.parsed)}};
   const cats=gmode==='m'?st.cats:ys.cats;
   const pieData=cats.length?{labels:cats.map(c=>c[0]),datasets:[{data:cats.map(c=>c[1]),backgroundColor:cats.map(c=>catColor(c[0])),borderColor:getComputedStyle(document.body).backgroundColor,borderWidth:2}]}:{labels:['記録なし'],datasets:[{data:[1],backgroundColor:[line]}]};
-  draw('c1',{type:'doughnut',data:pieData,options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right'},tooltip:cats.length?{callbacks:{label:c=>c.label+'：'+yen(c.parsed)}}:{enabled:false}}}});
+  draw('c1',{type:'doughnut',data:pieData,options:{maintainAspectRatio:false,cutout:'55%',plugins:{legend:{display:false},tooltip:cats.length?{callbacks:{label:c=>c.label+'：'+yen(c.parsed)}}:{enabled:false}}}});
   if(gmode==='m'){
     draw('c2',{type:'bar',data:{labels:st.days.map(d=>+d.slice(8)),datasets:[{label:'支出',data:st.daily,backgroundColor:TH,borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tip},scales:{y:{beginAtZero:true,suggestedMax:1000,ticks:money},x:{grid:{display:false}}}}});
     const t=today(),upto=st.days.findIndex(d=>d>t);const cum=st.cum.map((v,i)=>upto>=0&&i>=upto?null:v);
@@ -447,7 +452,7 @@ function tableCats(cats,tot){$('#ctab').innerHTML=cats.length?cats.map(([c,v])=>
 
 /* ---------- 入力・修正のシート ---------- */
 const ov=$('#ov'),sheet=$('#sheet');
-function openSheet(h){sheet.innerHTML=h;ov.hidden=false;document.body.style.overflow='hidden'}
+function openSheet(h){sheet.innerHTML=h;sheet.scrollTop=0;ov.hidden=false;document.body.style.overflow='hidden'}
 function closeSheet(){ov.hidden=true;sheet.innerHTML='';document.body.style.overflow='';if(qOn){if(queue.length)setTimeout(nextQ,120);else{qOn=false;qTotal=0}}}
 ov.addEventListener('click',e=>{if(e.target===ov)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeSheet()});
@@ -475,7 +480,7 @@ function openForm(base,opt){
     (base.fxId?'<p class="note">固定出費・固定収入から自動で入った記録です。毎月の金額や日は「設定」で変えられます。</p>':'')+
     '<details class="items" id="itemsd"'+(e.items.length?' open':'')+'><summary>品目（レシートの明細）<span id="icount" style="margin-left:6px;color:var(--sub)"></span></summary><div id="items"></div>'+
       '<div class="acts" style="margin-top:8px"><button type="button" class="mini" id="iadd">品目を足す</button><button type="button" class="mini" id="iuse">品目の合計を金額にする</button></div><div class="diff" id="idiff"></div></details>'+
-    '<div class="acts"><button class="btn pri" type="submit">保存する</button>'+(isNew?'<button class="btn gho" type="button" data-close>やめる</button>':'<button class="btn dan" type="button" id="del">削除</button>')+'</div></form>');
+    '<div class="acts stick"><button class="btn pri" type="submit">保存する</button>'+(isNew?'<button class="btn gho" type="button" data-close>やめる</button>':'<button class="btn dan" type="button" id="del">削除</button>')+'</div></form>');
   let kind=e.kind;
   const f=$('#f'),amt=$('#famt');
   const pickCat=n=>{e.cat=n;sheet.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===n))};
@@ -680,7 +685,7 @@ function fxForm(f){const isNew=!f;f=f||{id:'f'+Date.now().toString(36),name:'',k
     '<label class="f">いつの月から<input type="month" name="from" value="'+esc(f.from)+'"></label>'+
     '<label class="chk"><input type="checkbox" name="on"'+(f.on!==false?' checked':'')+'> 使う（外すと自動の記録を止めます）</label>'+
     '<p class="note">その月の日付が来ると、アプリを開いた時に自動で記録します。31日にすると、短い月は月末に入ります。</p>'+
-    '<div class="acts"><button class="btn pri" type="submit">保存する</button>'+(isNew?'<button class="btn gho" type="button" data-close>やめる</button>':'<button class="btn dan" type="button" id="fdel">この固定を削除</button>')+'</div></form>');
+    '<div class="acts stick"><button class="btn pri" type="submit">保存する</button>'+(isNew?'<button class="btn gho" type="button" data-close>やめる</button>':'<button class="btn dan" type="button" id="fdel">この固定を削除</button>')+'</div></form>');
   let kind=f.kind;const ff=$('#ff');
   sheet.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
   sheet.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>{kind=b.dataset.fk;sheet.querySelectorAll('[data-fk]').forEach(x=>x.setAttribute('aria-pressed',x===b));ff.elements.cat.innerHTML=catOpts(kind);if(kind==='in')ff.elements.cat.value='給料'});
@@ -748,6 +753,7 @@ const errMsg=e=>AUTHERR[e&&e.code]||('うまくいきませんでした（'+Stri
 function syncStatus(st,msg){const b=$('#syncbar');b.hidden=false;const u=SYNC.user();
   b.textContent={syncing:'記録をそろえています…',on:'同期中：'+(u?u.email:'')+'（どの端末でも同じ記録）',out:'ログインしていません（この端末だけに記録）。設定からアカウントを作れます',err:'同期でエラーが出ました。つながったら自動でやり直します'+(msg?'（'+msg+'）':'')}[st]||'';
   if(st==='out'&&!localStorage.getItem('okz.sync.uid'))b.hidden=view!=='set';
+  $('#wheretxt').textContent=u?'記録はこの端末に保存し、ログインしたアカウント（Googleのサーバー・東京）にも送って、どの端末でも同じ記録にしています。アカウントの記録はログインした本人しか読めません。':'記録はこの端末のこのブラウザの中だけに保存しています。ログインするまでインターネット上には送りません。';
   $('#acctout').hidden=!!u;$('#acctin').hidden=!u;if(u)$('#ainfo').textContent=u.email+' でログインしています。';}
 async function setupSync(){
   const cfg=window.OKZ_FIREBASE;if(!cfg||PREVIEW)return;
@@ -764,7 +770,7 @@ const authBtn=async(fn)=>{$('#amsg').textContent='';const em=$('#aemail').value.
 $('#alogin').onclick=()=>authBtn((a,b)=>SYNC.signIn(a,b));
 $('#asignup').onclick=()=>authBtn((a,b)=>SYNC.signUp(a,b));
 $('#areset').onclick=async()=>{const em=$('#aemail').value.trim();if(!em){$('#amsg').textContent='先にメールアドレスを入れてください';return}
-  try{await SYNC.reset(em);$('#amsg').textContent=em+' にパスワードを決め直すメールを送りました'}catch(e){$('#amsg').textContent=errMsg(e)}};
+  try{await SYNC.reset(em);$('#amsg').textContent='このアドレスでアカウントがあれば、'+em+' にパスワードを決め直すメールを送りました。届かない時は迷惑メールも見てください'}catch(e){$('#amsg').textContent=errMsg(e)}};
 $('#alogout').onclick=async()=>{await SYNC.signOut();toast('ログアウトしました')};
 
 render();loadAll().then(setupSync);
